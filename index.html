@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Global E-waste & Child Labor Challenge</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        body, html {
+            margin: 0; padding: 0; width: 100%; height: 100%;
+            font-family: "Microsoft JhengHei", sans-serif;
+            background-color: #0d1b2a;
+            background-image: url('https://images.unsplash.com/photo-1446776811953-b23d57bd21aa?q=80&w=1920');
+            background-size: cover; background-position: center; background-attachment: fixed;
+            transition: background-image 0.8s ease-in-out; color: white; overflow-x: hidden;
+        }
+        .overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0, 0, 0, 0.6); z-index: 1; pointer-events: none; }
+        .main-container { position: relative; z-index: 10; width: 100%; min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; }
+        
+        #intro-section, #pre-quiz-section, #quiz-section, #result-section, #transition-section { 
+            width: 95%; max-width: 1000px; padding: 40px 20px; box-sizing: border-box; 
+            display: flex; flex-direction: column; align-items: center; text-align: center;
+        }
+        #pre-quiz-section, #quiz-section, #result-section, #transition-section { display: none; }
+
+        .quiz-card {
+            background: rgba(255, 255, 255, 0.96); padding: 2rem; border-radius: 20px; 
+            color: #333; width: 100%; max-width: 800px; box-shadow: 0 15px 40px rgba(0,0,0,0.6);
+        }
+        .en-sub { font-size: 0.85rem; color: #666; display: block; margin-top: 4px; line-height: 1.3; font-weight: normal; }
+        .en-sub-white { font-size: 0.9rem; color: #ccc; display: block; margin-top: 5px; font-weight: normal; }
+
+        #explanation-box {
+            display: none; background: #1e222e; color: white; padding: 18px;
+            border-radius: 15px; margin-top: 20px; text-align: left; line-height: 1.6;
+            border-left: 6px solid #ff4757; animation: fadeInUp 0.5s forwards;
+        }
+        @keyframes fadeInUp { from { opacity: 0; transform: translateY(15px); } to { opacity: 1; transform: translateY(0); } }
+
+        .action-btn {
+            display: block; padding: 15px 40px; margin: 15px auto; background: #ff4757;
+            color: white; border: none; border-radius: 50px; cursor: pointer; font-size: 1.1rem; font-weight: bold; transition: 0.3s;
+        }
+        .option-btn {
+            display: block; width: 100%; padding: 12px; margin: 10px 0; background: #fff; border: 2px solid #eee; border-radius: 10px; cursor: pointer; font-size: 1rem; font-weight: bold; transition: 0.2s;
+        }
+        .selected-pre { background: #2ed573 !important; color: white !important; border-color: #2ed573 !important; }
+        .correct { background: #2ed573 !important; color: white !important; }
+        .wrong { background: #ff4757 !important; color: white !important; }
+
+        .result-wrapper { display: flex; gap: 30px; width: 100%; max-width: 1100px; align-items: flex-start; margin-top: 20px; }
+        .result-left { flex: 1.2; text-align: center; }
+        .result-right { 
+            flex: 1; background: rgba(0, 0, 0, 0.5); padding: 20px; border-radius: 20px;
+            max-height: 80vh; overflow-y: auto; backdrop-filter: blur(8px); border: 1px solid rgba(255,255,255,0.1);
+        }
+        .chart-box { background: white; border-radius: 12px; padding: 10px; margin-bottom: 20px; }
+        
+        .input-group { display: flex; gap: 8px; width: 100%; margin-top: 10px; }
+        input { flex: 1; padding: 14px; border-radius: 25px; border: none; font-size: 0.95rem; color: #333; }
+
+        .share-btn { background: #1e3c72; width: 100%; }
+        .share-btn:hover { background: #2a5298; }
+    </style>
+</head>
+<body>
+    <div class="overlay"></div>
+    <div class="main-container">
+        
+        <div id="intro-section">
+            <h1 style="font-size: 1.8rem; text-shadow: 0 0 20px #000; margin-bottom:15px;">🌍 全球電子廢棄物與童工議題挑戰賽</h1>
+            <div style="line-height:1.8; font-size:1rem; text-shadow: 2px 2px 8px #000; text-align: justify; background: rgba(0,0,0,0.5); padding: 25px; border-radius: 15px;">
+                <p>當我們丟掉一支壞掉的手機、一台舊電腦，或是一條不再使用的充電線時，很少有人會思考這些電子產品最後去了哪裡。事實上，在世界的某些角落，這些電子廢棄物會被運送到大型回收場，而負責拆解它們的人，有時甚至是孩子。<br><span class="en-sub-white">When we discard broken gadgets, few think about where they end up. In some parts of the world, e-waste is sent to massive recycling yards where children are often the ones dismantling them.</span></p>
+                <p>在印度的德里、中國廣東的貴嶼，以及奈及利亞的拉哥斯，這些地方都是全球知名的電子廢棄物集中地。<br><span class="en-sub-white">Delhi, Guiyu, and Lagos are globally known e-waste hubs where children work without protection.</span></p>
+                <p>2015 年，聯合國曾設定一個目標：希望在 2025 年前終結童工。然而十年過去，全球仍有約 1.38 億名兒童被迫工作，其中超過三分之一甚至無法上學。這不只是勞動問題，更關乎教育機會與未來的選擇。<br><span class="en-sub-white">The UN aimed to end child labor by 2025, yet 138 million children still work today; over a third miss school.</span></p>
+                <p style="font-weight: bold; color: white; text-align: center; border-top: 1px solid rgba(255,255,255,0.2); padding-top: 15px;">
+                    那麼，童工問題究竟在世界的哪些地方最嚴重？<br>又有多少孩子正在失去受教育的機會？<br>
+                    <span style="font-size: 0.95rem; font-weight: normal; opacity: 0.9;">So, where is the child labor problem most severe? How many children are losing their chance for education?</span><br><br>
+                    接下來，請透過下面的互動式問答，一起看看你對這些議題了解多少。<br>
+                    <span style="font-size: 0.95rem; font-weight: normal; opacity: 0.9;">Next, please use the following interactive quiz to see how much you know about these issues.</span>
+                </p>
+            </div>
+            <button class="action-btn" id="startBtn">開始測驗 (Start Quiz)</button>
+        </div>
+
+        <div id="pre-quiz-section">
+            <div class="quiz-card"><h3 id="pre-question-text"></h3><div id="pre-options-container"></div></div>
+            <p style="color: #fff; margin-top: 15px;">問卷進度: <span id="pre-idx-display">1</span> / 4</p>
+        </div>
+
+        <div id="transition-section">
+            <h2 style="text-shadow: 2px 2px 10px #000;">感謝您的分享！現在進入知識挑戰。<br><span style="font-size: 1.1rem; color: #ccc;">Thank you! Now entering the Knowledge Challenge.</span></h2>
+            <button class="action-btn" id="goQuizBtn">開始挑戰 (Start Challenge)</button>
+        </div>
+
+        <div id="quiz-section">
+            <div class="quiz-card">
+                <h3 id="question-text"></h3>
+                <div id="options-container"></div>
+                <div id="explanation-box">
+                    <strong id="ans-label" style="color:#2ed573;"></strong>
+                    <div id="note-text" style="margin-top:10px;"></div>
+                    <button class="action-btn" id="nextBtn">下一題 (Next)</button>
+                </div>
+            </div>
+            <p style="color: #fff; margin-top: 15px;">挑戰進度: <span id="current-idx">1</span> / 7</p>
+        </div>
+
+        <div id="result-section">
+            <h2 style="font-size: 1.8rem; margin-bottom: 10px;">測驗結束 (Quiz Completed)</h2>
+            <div class="result-wrapper">
+                <div class="result-left">
+                    <div style="background: white; color: #333; padding: 20px; border-radius: 12px; box-shadow: 0 10px 30px rgba(0,0,0,0.5);">
+                        <div style="font-weight:bold; color:#555;">您的得分 (Your Score)</div>
+                        <span style="font-size: 3.5rem; font-weight: 900; color: #1e3c72;" id="score-val">0%</span>
+                        <div id="score-detail" style="font-weight: bold; color:#777;"></div>
+                    </div>
+                    
+                    <button class="action-btn share-btn" id="shareBtn">分享連結，讓你的朋友也試試看！<br><span style="font-size:0.8rem; font-weight:normal;">Share this link and challenge your friends!</span></button>
+                    
+                    <div style="margin-top: 20px; text-align: left;">
+                        <p style="font-weight: bold; margin-bottom: 5px;">留言分享 (Comments):</p>
+                        <div id="message-list" style="max-height: 150px; overflow-y:auto; margin-bottom:10px; background:rgba(0,0,0,0.3); padding:10px; border-radius:10px;"></div>
+                        <div class="input-group">
+                            <input type="text" id="userInput" placeholder="寫下感想... (Share your thoughts...)">
+                            <button id="sendBtn" style="padding: 0 15px; background: #ff4757; color:white; border:none; border-radius:25px; cursor:pointer;">送出 (Send)</button>
+                        </div>
+                    </div>
+                </div>
+                <div class="result-right">
+                    <h3 style="color: white; border-bottom: 2px solid #ff4757; padding-bottom: 5px;">大眾使用習慣統計 (Public Habit Statistics)</h3>
+                    <div id="charts-container"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+        import { getDatabase, ref, push, onValue, get } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-database.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyAB9yMIKbafyWadefOP0GtthlLd4dVkdNI",
+            authDomain: "test-5dcf0.firebaseapp.com",
+            projectId: "test-5dcf0",
+            databaseURL: "https://test-5dcf0-default-rtdb.firebaseio.com" 
+        };
+        const app = initializeApp(firebaseConfig);
+        const db = getDatabase(app);
+        const msgRef = ref(db, 'messages');
+        const statRef = ref(db, 'stats');
+
+        const preQuestions = [
+            { q: "1. 你多久更換一次電子產品？", en:"How often do you replace electronics?", a: ["每年 (Yearly)", "2–3 年 (Years)", "壞掉才換 (When broken)"] },
+            { q: "2. 你更換上一支手機的原因？", en:"Why did you replace your last phone?", a: ["壞了 (Broken)", "太慢 (Too slow)", "新功能 (New features)", "想升級 (Upgrade)"] },
+            { q: "3. 最近更換過哪些產品？", en:"Products replaced recently?", a: ["手機 (Smartphone)", "筆電/平板 (PC/Tablet)", "耳機 (Earbuds)", "其他 (Others)"] },
+            { q: "4. 知道電子垃圾最後去哪嗎？", en:"Do you know where e-waste goes?", a: ["知道 (Yes)", "不知道 (No)"] }
+        ];
+
+        const questions = [
+            { 
+                q: "1. 全球有一些地方被稱為「電子垃圾之城」，大量廢棄電子產品被拆解，而有些拆解者甚至是兒童。以下哪個城市是印度著名的電子廢棄物回收地之一？", 
+                en: "Which city is a famous e-waste hub in India?", 
+                a: ["A. 孟買 (Mumbai)", "B. 新德里 (New Delhi)", "C. 清奈 (Chennai)", "D. 加爾各答 (Kolkata)"], 
+                ans: 1, 
+                note: "印度德里擁有多個大型電子廢棄物回收區，一些回收工作是在非正式環境中進行，缺乏安全設備。兒童若參與拆解電子產品，可能會接觸到鉛、汞等有毒物質，對健康造成長期影響。<br><span class='en-sub-white'>Delhi has multiple large e-waste recycling zones. Some work happens in informal settings without safety gear. Children involved may contact lead, mercury, and other toxins, affecting health long-term.</span>"
+            },
+            { 
+                q: "2. 中國曾有一個地方因為大量拆解電子垃圾而聞名，許多家庭甚至讓孩子一起參與回收工作。這個地方是：", 
+                en: "Which place in China is famous for large-scale e-waste dismantling?", 
+                a: ["A. 深圳 (Shenzhen)", "B. 上海 (Shanghai)", "C. 廣東貴嶼 (Guiyu)", "D. 廣州 (Guangzhou)"], 
+                ans: 2, 
+                note: "廣東貴嶼曾被稱為全球最大的電子垃圾拆解地之一。過去大量廢棄電子產品被送到這裡，以手工方式拆解與焚燒，造成嚴重環境污染與健康問題。<br><span class='en-sub-white'>Guiyu was known as one of the world's largest e-waste hubs. Huge amounts of waste were sent here for manual dismantling and burning, causing severe pollution and health issues.</span>"
+            },
+            { 
+                q: "3. 在奈及利亞，有一座城市擁有世界最大的電子廢棄物處理場之一，許多電子產品最終流入這裡。這個城市是：", 
+                en: "Which city in Nigeria has one of the world's largest e-waste sites?", 
+                a: ["A. 阿布加 (Abuja)", "B. 拉哥斯 (Lagos)", "C. 卡諾 (Kano)", "D. 伊巴丹 (Ibadan)"], 
+                ans: 1, 
+                note: "拉哥斯附近的電子垃圾場是非洲最大的電子廢棄物集中地之一。部分電子產品來自其他國家，當地許多人以拆解電子垃圾維生，但工作環境通常缺乏安全保護。<br><span class='en-sub-white'>The e-waste site near Lagos is one of Africa's largest. Some electronics come from other nations; many locals dismantle waste for a living, but work environments lack safety protection.</span>"
+            },
+            { 
+                q: "4. 如果把全世界正在從事童工工作的孩子集合起來，大約會有多少人？", 
+                en: "What is the approximate total population of child laborers worldwide?", 
+                a: ["A. 約 5,000 萬人 (50M)", "B. 約 9,000 萬人 (90M)", "C. 約 1.38 億人 (138M)", "D. 約 2 億人 (200M)"], 
+                ans: 2, 
+                note: "根據國際組織統計，目前全球約有 1.38 億名兒童從事童工工作。這些工作可能包括農業、工廠、採礦或回收電子廢棄物等。<br><span class='en-sub-white'>According to international stats, about 138 million children are in child labor today. These jobs may include agriculture, factories, mining, or e-waste recycling.</span>"
+            },
+            { 
+                q: "5. 在全球童工問題中，哪一個地區的童工比例最高？", 
+                en: "Which region has the highest percentage of child labor?", 
+                a: ["A. 南亞 (South Asia)", "B. 東亞與太平洋 (East Asia)", "C. 撒哈拉以南非洲 (Sub-Saharan Africa)", "D. 拉丁美洲 (Latin America)"], 
+                ans: 2, 
+                note: "撒哈拉以南非洲的童工人數約 8,953 萬人，占全球約 65%，是童工問題最嚴重的地區之一。<br><span class='en-sub-white'>Sub-Saharan Africa has about 89.5 million child laborers, accounting for roughly 65% of the world total, making it the most severely affected region.</span>"
+            },
+            { 
+                q: "6. 大約有多少比例的童工沒有上學？", 
+                en: "What percentage of child laborers do not attend school?", 
+                a: ["A. 約 15% (15%)", "B. 約 25% (25%)", "C. 約 37% (37%)", "D. 約 50% (50%)"], 
+                ans: 2, 
+                note: "全球約有 5,116 萬名童工沒有上學，約占所有童工的 37.2%，這代表許多孩子因此失去了接受教育與改變未來的機會。<br><span class='en-sub-white'>About 51.1 million child laborers (37.2%) do not attend school, meaning many children lose the chance for education and changing their futures.</span>"
+            },
+            { 
+                q: "7. 在以下地區中，童工比例最低、情況相對較少的是哪一個地區？", 
+                en: "Which region has the lowest child labor rate?", 
+                a: ["A. 北美洲 (North America)", "B. 中東與北非 (Middle East)", "C. 歐洲與中亞 (Europe & Central Asia)", "D. 拉丁美洲與加勒比海 (Latin America)"], 
+                ans: 0, 
+                note: "北美洲童工人數約 22.1 萬人，占全球約 0.2%，相較於其他地區比例較低，但童工問題仍然存在於某些產業與非法勞動環境中。<br><span class='en-sub-white'>North America has about 221,000 child laborers (0.2%). While lower than other regions, child labor still exists in certain industries and illegal work environments.</span>"
+            }
+        ];
+
+        let preIdx = 0, currentQ = 0, score = 0, userStats = [];
+
+        document.getElementById('startBtn').onclick = () => { document.getElementById('intro-section').style.display='none'; document.getElementById('pre-quiz-section').style.display='flex'; showPreQuestion(); };
+
+        function showPreQuestion() {
+            const d = preQuestions[preIdx];
+            document.getElementById('pre-idx-display').textContent = preIdx + 1;
+            document.getElementById('pre-question-text').innerHTML = `${d.q}<br><span class='en-sub'>${d.en}</span>`;
+            const c = document.getElementById('pre-options-container'); c.innerHTML = "";
+            d.a.forEach((t, i) => {
+                const b = document.createElement('button'); b.className = 'option-btn'; b.textContent = t;
+                b.onclick = () => {
+                    document.querySelectorAll('#pre-options-container .option-btn').forEach(btn => btn.style.pointerEvents='none');
+                    b.classList.add('selected-pre');
+                    userStats.push({qIdx:preIdx, choice:i});
+                    setTimeout(() => {
+                        preIdx++;
+                        if(preIdx < preQuestions.length) showPreQuestion();
+                        else { push(statRef, userStats); document.getElementById('pre-quiz-section').style.display='none'; document.getElementById('transition-section').style.display='flex'; }
+                    }, 1000);
+                };
+                c.appendChild(b);
+            });
+        }
+
+        document.getElementById('goQuizBtn').onclick = () => { document.getElementById('transition-section').style.display='none'; document.getElementById('quiz-section').style.display='flex'; showQuestion(); };
+
+        function showQuestion() {
+            const q = questions[currentQ];
+            document.getElementById('question-text').innerHTML = `${q.q}<br><span class='en-sub'>${q.en}</span>`;
+            document.getElementById('current-idx').textContent = currentQ + 1;
+            document.getElementById('explanation-box').style.display = 'none';
+            const oc = document.getElementById('options-container'); oc.innerHTML = "";
+            q.a.forEach((t, i) => {
+                const b = document.createElement('button'); b.className='option-btn'; b.textContent=t;
+                b.onclick = () => {
+                    document.querySelectorAll('#options-container .option-btn').forEach(btn => btn.style.pointerEvents='none');
+                    if(i === q.ans) { b.classList.add('correct'); score++; } else { b.classList.add('wrong'); oc.children[q.ans].classList.add('correct'); }
+                    document.getElementById('ans-label').innerHTML = `正確答案 (Correct): ${q.a[q.ans]}`;
+                    document.getElementById('note-text').innerHTML = `<strong>補充說明：</strong><br>${q.note}`;
+                    document.getElementById('explanation-box').style.display = 'block';
+                };
+                oc.appendChild(b);
+            });
+        }
+
+        document.getElementById('nextBtn').onclick = () => { currentQ++; if(currentQ < questions.length) showQuestion(); else finish(); };
+
+        async function finish() {
+            document.getElementById('quiz-section').style.display='none';
+            document.getElementById('result-section').style.display='flex';
+            document.getElementById('score-val').textContent = Math.round((score/7)*100) + "%";
+            document.getElementById('score-detail').textContent = `答對 ${score} / 7 題 (Correct)`;
+            const snap = await get(statRef); if(snap.exists()) renderCharts(Object.values(snap.val()));
+        }
+
+        function renderCharts(data) {
+            const c = document.getElementById('charts-container'); c.innerHTML = "";
+            preQuestions.forEach((q, idx) => {
+                const counts = new Array(q.a.length).fill(0);
+                data.forEach(u => { const a = u.find(r => r.qIdx === idx); if(a) counts[a.choice]++; });
+                const box = document.createElement('div'); box.className='chart-box';
+                const cvs = document.createElement('canvas'); box.appendChild(cvs); c.appendChild(box);
+                new Chart(cvs, { 
+                    type:'bar', 
+                    data: { 
+                        labels: q.a, 
+                        datasets: [{ 
+                            label:'人數 (Responses)', 
+                            data: counts, 
+                            backgroundColor:'#add8e6' 
+                        }] 
+                    }, 
+                    options: { 
+                        indexAxis:'y', 
+                        plugins: { title: { display:true, text: [q.q, q.en] } } 
+                    } 
+                });
+            });
+        }
+
+        document.getElementById('shareBtn').onclick = () => {
+            const url = window.location.href;
+            navigator.clipboard.writeText(url).then(() => {
+                alert("連結已複製！快傳給朋友挑戰吧！\nLink copied! Share it with your friends!");
+            });
+        };
+
+        document.getElementById('sendBtn').onclick = () => {
+            const text = document.getElementById('userInput').value;
+            if (text.trim()) { push(msgRef, { content: text }); document.getElementById('userInput').value = ""; }
+        };
+
+        onValue(msgRef, (snap) => {
+            const list = document.getElementById('message-list'); list.innerHTML = "";
+            const data = snap.val(); if (data) Object.values(data).reverse().forEach(msg => {
+                const div = document.createElement('div'); div.style.cssText = "background:rgba(255,255,255,0.1); padding:8px; margin-bottom:5px; border-radius:5px; font-size:0.9rem;";
+                div.textContent = msg.content; list.appendChild(div);
+            });
+        });
+    </script>
+</body>
+</html>
